@@ -489,12 +489,17 @@
         <select class="filter-select" id="f-loja" onchange="renderChamadosTable(getSortedFiltered())">
           <option value="">Toda loja</option>
         </select>
-        <select class="filter-select" id="f-periodo" onchange="renderChamadosTable(getSortedFiltered())">
+        <select class="filter-select" id="f-periodo" onchange="togglePeriodoPersonalizado('f-periodo', 'f-datas'); renderChamadosTable(getSortedFiltered())">
           <option value="0">Todo período</option>
           <option value="7">Últimos 7 dias</option>
           <option value="30">Últimos 30 dias</option>
           <option value="90">Últimos 90 dias</option>
+          <option value="personalizado">Personalizado…</option>
         </select>
+        <span class="filtro-datas" id="f-datas" hidden>
+          <label>De <input class="filter-select" type="date" id="f-de" onchange="renderChamadosTable(getSortedFiltered())"></label>
+          <label>Até <input class="filter-select" type="date" id="f-ate" onchange="renderChamadosTable(getSortedFiltered())"></label>
+        </span>
       </div>
 
       <div class="table-wrap">
@@ -712,6 +717,10 @@
         <select class="filter-select" id="ef-responsavel" onchange="renderEquipamentos()" aria-label="Filtrar por responsável">
           <option value="">Todos os responsáveis</option>
         </select>
+        <span class="filtro-datas" title="Filtra pela data de aquisição">
+          <label>Aquisição de <input class="filter-select" type="date" id="ef-de" onchange="renderEquipamentos()"></label>
+          <label>até <input class="filter-select" type="date" id="ef-ate" onchange="renderEquipamentos()"></label>
+        </span>
       </div>
 
       <div class="table-wrap">
@@ -761,6 +770,10 @@
         <select class="filter-select" id="internet-unidade" onchange="renderPlanosInternet()">
           <option value="">Todas as unidades</option>
         </select>
+        <span class="filtro-datas" title="Filtra pela data em que o cadastro foi feito">
+          <label>Cadastrado de <input class="filter-select" type="date" id="internet-de" onchange="renderPlanosInternet()"></label>
+          <label>até <input class="filter-select" type="date" id="internet-ate" onchange="renderPlanosInternet()"></label>
+        </span>
       </div>
 
       <div class="table-wrap">
@@ -842,6 +855,10 @@
           <option>Comprado</option>
           <option>Cancelado</option>
         </select>
+        <span class="filtro-datas" title="Filtra pela data em que o item foi cadastrado">
+          <label>Cadastrado de <input class="filter-select" type="date" id="aquisicao-de" onchange="renderAquisicoes()"></label>
+          <label>até <input class="filter-select" type="date" id="aquisicao-ate" onchange="renderAquisicoes()"></label>
+        </span>
       </div>
 
       <div class="table-wrap">
@@ -962,12 +979,17 @@
               Pizza
             </button>
           </div>
-          <select class="filter-select" id="rel-periodo" onchange="renderRelatorios()">
+          <select class="filter-select" id="rel-periodo" onchange="togglePeriodoPersonalizado('rel-periodo', 'rel-datas'); renderRelatorios()">
             <option value="0">Todo período</option>
             <option value="7">Últimos 7 dias</option>
             <option value="30">Últimos 30 dias</option>
             <option value="90">Últimos 90 dias</option>
+            <option value="personalizado">Personalizado…</option>
           </select>
+          <span class="filtro-datas" id="rel-datas" hidden>
+            <label>De <input class="filter-select" type="date" id="rel-de" onchange="renderRelatorios()"></label>
+            <label>Até <input class="filter-select" type="date" id="rel-ate" onchange="renderRelatorios()"></label>
+          </span>
           <select class="filter-select" id="rel-filtro-loja" onchange="renderRelatorios()">
             <option value="">Todas as lojas</option>
           </select>

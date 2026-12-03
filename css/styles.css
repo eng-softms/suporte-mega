@@ -644,6 +644,14 @@ body {
 .filter-input  { flex: 1; min-width: 180px; }
 .filter-select { min-width: 120px; }
 
+/* ── Filtro por datas (De / Até) ── */
+/* Dois campos de data lado a lado, usados nas telas que exportam dados.
+   Em Chamados e Relatórios só aparecem com o período "Personalizado…". */
+.filtro-datas { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.filtro-datas[hidden] { display: none; }
+.filtro-datas label { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--fg2); white-space: nowrap; }
+.filtro-datas input[type="date"] { min-width: 0; }
+
 /* ── Seletor do tipo de gráfico (Relatórios) ── */
 /* Botões "segmentados": um grupo de botões grudados em que só um
    fica marcado (.active) por vez. */

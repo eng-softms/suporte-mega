@@ -107,8 +107,13 @@ function getFilteredEquipamentos(resp = document.getElementById('ef-responsavel'
   const loja  = document.getElementById('ef-loja')?.value    || '';
   const tipo  = document.getElementById('ef-tipo')?.value    || '';
   const stat  = document.getElementById('ef-status')?.value  || '';
+  // Datas De/Até da aquisição (ver lerIntervaloDatas em ui.js).
+  const intervalo = lerIntervaloDatas('ef');
 
   return allEquipamentos.filter(e => {
+    // Data de aquisição fora do intervalo escolhido: sai da lista.
+    const aquisicao = e.data_aquisicao ? new Date(`${e.data_aquisicao}T00:00:00`).getTime() : null;
+    if (!dentroDoIntervalo(aquisicao, intervalo)) return false;
     // Loja, tipo e status: se escolhidos, precisam ser iguais.
     if (loja && e.loja   !== loja)   return false;
     if (tipo && e.tipo   !== tipo)   return false;

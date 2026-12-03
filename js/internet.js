@@ -119,9 +119,13 @@ function getFilteredPlanosInternet() {
   // diferenciar maiúsculas). O "?." evita erro se o campo não existir.
   const search = (document.getElementById('internet-busca')?.value || '').trim().toLocaleLowerCase('pt-BR');
   const unit = document.getElementById('internet-unidade')?.value || '';
+  // Datas De/Até do cadastro (ver lerIntervaloDatas em ui.js).
+  const intervalo = lerIntervaloDatas('internet');
   return allPlanosInternet.filter(item => {
     // Unidade escolhida: descarta cadastros de outras unidades.
     if (unit && item.unidade !== unit) return false;
+    // Cadastro feito fora das datas escolhidas: sai da lista.
+    if (!dentroDoIntervalo(item.criado_em ? new Date(item.criado_em).getTime() : null, intervalo)) return false;
     if (!search) return true;
     // Com busca: mantém o cadastro se QUALQUER um destes campos
     // contiver o texto digitado (some = "pelo menos um").

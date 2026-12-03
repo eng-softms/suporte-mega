@@ -39,7 +39,10 @@
 // ─────────────────────────────────────────
 function getRelData() {
   // Período em dias (ex.: 30). "0" significa "todo o período".
-  const periodo    = parseInt(document.getElementById('rel-periodo')?.value    || '0');
+  // "Personalizado…" usa as datas De/Até (ver lerIntervaloDatas em ui.js).
+  const periodoSel = document.getElementById('rel-periodo')?.value || '0';
+  const intervalo  = periodoSel === 'personalizado' ? lerIntervaloDatas('rel') : null;
+  const periodo    = intervalo ? 0 : (parseInt(periodoSel) || 0);
   const filterLoja = document.getElementById('rel-filtro-loja')?.value || '';
   // Data e hora atuais, em milissegundos.
   const now        = Date.now();
@@ -50,6 +53,8 @@ function getRelData() {
     // Período escolhido: descarta chamados criados há mais de N dias.
     // 86400000 = milissegundos em um dia (24 × 60 × 60 × 1000).
     if (periodo && c.criadoEm && (now - c.criadoEm) > periodo * 86400000) return false;
+    // Período personalizado: data de abertura entre De e Até.
+    if (intervalo && !dentroDoIntervalo(c.criadoEm, intervalo)) return false;
     return true;
   });
 }
@@ -391,7 +396,15 @@ function computeRelStats(data) {
 function relFiltroDescricao() {
   const periodo = document.getElementById('rel-periodo');
   const loja    = document.getElementById('rel-filtro-loja')?.value || '';
-  const txtPer  = periodo?.selectedOptions?.[0]?.textContent || 'Todo período';
+  let txtPer    = periodo?.selectedOptions?.[0]?.textContent || 'Todo período';
+  // Período personalizado: mostra as datas escolhidas (ex.: "01/11/2026 a 30/11/2026").
+  if (periodo?.value === 'personalizado') {
+    const { de, ate } = lerIntervaloDatas('rel');
+    txtPer = de === null && ate === null ? 'Todo período'
+      : de === null  ? `Até ${fmtDateShort(ate)}`
+      : ate === null ? `A partir de ${fmtDateShort(de)}`
+      : `${fmtDateShort(de)} a ${fmtDateShort(ate)}`;
+  }
   return `${txtPer} · ${loja || 'Todas as lojas'}`;
 }
 

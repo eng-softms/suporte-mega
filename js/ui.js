@@ -446,6 +446,51 @@ function fileDateStamp() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+// ── Filtro por intervalo de datas personalizado (De / Até) ──
+// Cada tela tem dois campos de data com ids "<prefixo>-de" e "<prefixo>-ate"
+// (ex.: "f-de" e "f-ate"). Como a tela e a exportação usam o mesmo filtro,
+// a planilha exportada traz só o que está dentro das datas escolhidas.
+
+// lerIntervaloDatas: lê os campos De/Até e devolve { de, ate } em
+// milissegundos (null quando o campo está vazio). "De" começa às 00:00 e
+// "Até" vai até 23:59:59 do dia escolhido, para incluir o dia inteiro.
+// Se o usuário inverter as datas (De depois de Até), elas são trocadas.
+// Chamada pelos filtros de chamados.js, relatorios.js, equipamentos.js,
+// internet.js e aquisicoes.js.
+function lerIntervaloDatas(prefixo) {
+  const vDe  = document.getElementById(`${prefixo}-de`)?.value  || '';
+  const vAte = document.getElementById(`${prefixo}-ate`)?.value || '';
+  let de  = vDe  ? new Date(`${vDe}T00:00:00`).getTime()      : null;
+  let ate = vAte ? new Date(`${vAte}T23:59:59.999`).getTime() : null;
+  if (de !== null && ate !== null && de > ate) {
+    de  = new Date(`${vAte}T00:00:00`).getTime();
+    ate = new Date(`${vDe}T23:59:59.999`).getTime();
+  }
+  return { de, ate };
+}
+
+// dentroDoIntervalo: diz se a data (ts, em milissegundos) está no intervalo.
+// Sem intervalo escolhido, tudo passa. Com intervalo, registros sem data
+// ficam de fora. Devolve: true ou false.
+function dentroDoIntervalo(ts, { de, ate }) {
+  if (de === null && ate === null) return true;
+  if (!ts) return false;
+  if (de  !== null && ts < de)  return false;
+  if (ate !== null && ts > ate) return false;
+  return true;
+}
+
+// togglePeriodoPersonalizado: mostra os campos De/Até quando o seletor de
+// período (Chamados e Relatórios) está em "Personalizado…" e os esconde
+// nas outras opções. Recebe: id do seletor e id do grupo de campos.
+function togglePeriodoPersonalizado(selectId, grupoId) {
+  const grupo = document.getElementById(grupoId);
+  if (!grupo) return;
+  const personalizado = document.getElementById(selectId)?.value === 'personalizado';
+  grupo.hidden = !personalizado;
+  if (personalizado) grupo.querySelector('input[type="date"]')?.focus();
+}
+
 // Protocolo do chamado (ex.: 2026-00042). Se o script SQL do protocolo
 // ainda não foi executado, usa o início do ID como antes.
 // O "?." evita erro se o chamado vier vazio.

@@ -640,7 +640,11 @@ function getFilteredChamados() {
   const prio    = document.getElementById('f-prioridade')?.value || '';
   const cat     = document.getElementById('f-categoria')?.value || '';
   const loja    = document.getElementById('f-loja')?.value    || '';
-  const periodo = parseInt(document.getElementById('f-periodo')?.value || '0');
+  const periodoSel = document.getElementById('f-periodo')?.value || '0';
+  // "Personalizado…": usa as datas De/Até (ver lerIntervaloDatas em ui.js).
+  // Nas outras opções, o período é um número de dias (0 = todo o período).
+  const intervalo = periodoSel === 'personalizado' ? lerIntervaloDatas('f') : null;
+  const periodo = intervalo ? 0 : (parseInt(periodoSel) || 0);
   const now     = Date.now();
 
   // Cada "return false" tira o chamado da lista. Filtro vazio é ignorado.
@@ -652,6 +656,8 @@ function getFilteredChamados() {
     // Período: 86400000 é a quantidade de milissegundos em um dia.
     // Sai da lista o chamado aberto há mais dias do que o período escolhido.
     if (periodo && c.criadoEm   && (now - c.criadoEm) > periodo * 86400000) return false;
+    // Período personalizado: data de abertura entre De e Até.
+    if (intervalo && !dentroDoIntervalo(c.criadoEm, intervalo)) return false;
     // Busca livre: junta protocolo, nome, contato, assunto, loja,
     // categoria, resolução e id num só texto e procura o termo digitado
     // (sem diferenciar maiúsculas de minúsculas). A descrição não entra:
@@ -711,6 +717,9 @@ function openChamadosFiltrados({ status = '', prioridade = '', periodo = '0' } =
   set('f-status', status);
   set('f-prioridade', prioridade);
   set('f-periodo', periodo);
+  set('f-de', '');
+  set('f-ate', '');
+  togglePeriodoPersonalizado('f-periodo', 'f-datas');
   renderChamadosTable(getSortedFiltered());
 }
 

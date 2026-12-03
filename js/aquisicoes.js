@@ -145,10 +145,14 @@ function filteredAquisicoes() {
   const search = (document.getElementById('aquisicao-busca')?.value || '').trim().toLocaleLowerCase('pt-BR');
   const setor = document.getElementById('aquisicao-setor')?.value || '';
   const status = document.getElementById('aquisicao-status')?.value || '';
+  // Datas De/Até do cadastro do item (ver lerIntervaloDatas em ui.js).
+  const intervalo = lerIntervaloDatas('aquisicao');
 
   return allAquisicoes.filter(item => {
     // Loja/setor escolhido: descarta itens de outros setores.
     if (setor && item.loja_setor !== setor) return false;
+    // Item cadastrado fora das datas escolhidas: sai da lista.
+    if (!dentroDoIntervalo(item.criado_em ? new Date(item.criado_em).getTime() : null, intervalo)) return false;
     // Opção especial "abertos": itens ainda não comprados nem cancelados,
     // ou seja, Pendente ou Aprovado.
     if (status === 'abertos' && !['Pendente', 'Aprovado'].includes(item.status)) return false;
