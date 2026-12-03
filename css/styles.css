@@ -480,6 +480,10 @@ body {
 .main {
   margin-left: var(--sidebar-w);
   flex: 1;
+  /* min-width: 0 impede que tabelas largas (ex.: Aquisições) estiquem a
+     área além da tela e cortem a lateral direita; assim a tabela rola
+     dentro da própria caixa (.table-wrap). */
+  min-width: 0;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -520,7 +524,7 @@ body {
 /* Páginas: todas escondidas; só a que tem .active aparece (a função
    navigate() do ui.js troca essa classe). pageIn é a animação de
    entrada: surge subindo 6px e ficando visível. */
-.page { display: none; flex-direction: column; gap: 24px; padding: 24px; flex: 1; }
+.page { display: none; flex-direction: column; gap: 24px; padding: 24px; flex: 1; min-width: 0; }
 .page.active { display: flex; animation: pageIn .28s var(--ease); }
 @keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
@@ -541,7 +545,7 @@ body {
    .danger...) e todo o resto (brilho, borda, número) usa essa cor.
    Os cartões .clickable levantam ao passar o mouse e levam à página
    correspondente. .bump é a animação de "pulo" quando o número muda. */
-.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.stats-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .stat-card {
   --tone: var(--accent);
   position: relative; overflow: hidden;
@@ -1361,7 +1365,7 @@ select { cursor: pointer; }
      até 720px (celular deitado / tablet pequeno): menu vira gaveta;
      até 480px (celular): tudo em 1 coluna e espaçamentos menores. */
 @media (max-width: 960px) {
-  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
   /* A barra lateral deixa de ocupar espaço (--sidebar-w: 0) e fica
@@ -1378,7 +1382,7 @@ select { cursor: pointer; }
   .dash-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
-  .stats-row { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: minmax(0, 1fr); }
   .page { padding: 16px; gap: 16px; }
   .topbar { padding: 0 16px; }
   .login-box { padding: 24px 20px; }
