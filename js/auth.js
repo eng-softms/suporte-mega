@@ -598,6 +598,9 @@ async function handleAuthChange(event, session) {
     currentUser = session.user;
     await loadProfile();
     if (!(await checkAuthorized())) return;
+    // Área exclusiva "Gestão & Diário" (gestao.js): o banco diz se esta
+    // conta está liberada; sem confirmação, menu e dados ficam trancados.
+    await verificarAcessoGestao();
     // Confere de novo: o modo de recuperação pode ter começado enquanto
     // esperávamos as respostas acima
     if (isPasswordRecovery) return;
@@ -737,6 +740,8 @@ function hideApp() {
   allPlanosInternet = [];
   allAquisicoes = [];
   allTickets = [];
+  // Gestão & Diário (gestao.js): tranca a área e apaga feitos e plano
+  encerrarGestao();
   // Mural de avisos (avisos.js)
   allAvisos = [];
   avisoCurtidas = new Map();

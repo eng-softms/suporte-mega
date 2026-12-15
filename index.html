@@ -312,6 +312,12 @@
         <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h10v12H3V2zm1 1v10h8V3H4zm1 2h6v1H5V5zm0 2h6v1H5V7zm0 2h4v1H5V9z"/></svg>
         Relatórios
       </button>
+      <!-- Área exclusiva (gestao.js): só aparece para as contas da tabela
+           gestao_acesso no Supabase (classe "gestao-only", regra no CSS). -->
+      <button class="nav-item gestao-only" data-page="gestao" onclick="navigate('gestao')">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 1h8l2 2v12H3V1zm1 1v12h8V3.4L10.6 2H4zm1.2 5.1.7-.7 1.1 1.1 2.6-2.6.7.7L7 8.9 5.2 7.1zM5 10h6v1H5v-1zm0 2h4v1H5v-1z"/></svg>
+        Gestão &amp; Diário
+      </button>
       <button class="nav-item" data-page="usuarios" onclick="navigate('usuarios')">
         <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a3 3 0 1 1 0 6A3 3 0 0 1 8 1zm0 1a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 11c0-2.2 2.24-4 5-4s5 1.8 5 4v1H3v-1z"/></svg>
         Usuários
@@ -1058,6 +1064,285 @@
         </div>
         <div id="rel-recorrentes"></div>
       </div>
+
+      <!-- Relatório Executivo: EXCLUSIVO (gestao.js). Escondido pela classe
+           "gestao-only" para qualquer outra conta; os dados de feitos e
+           plano também são bloqueados no banco (RLS). Tem filtros próprios
+           e é o único bloco impresso no botão "PDF / Imprimir". -->
+      <div id="rel-exec" class="gestao-only rel-exec">
+        <div class="section-header">
+          <span class="section-title">Relatório Executivo</span>
+          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ghost" onclick="imprimirRelExecutivo()">
+              <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M4 1h8v4h2v7h-2v3H4v-3H2V5h2V1zm1 1v3h6V2H5zm-2 4v5h1V9h8v2h1V6H3zm2 4v4h6v-4H5z"/></svg>
+              PDF / Imprimir
+            </button>
+            <button class="btn btn-ghost" onclick="exportRelExecCSV()">
+              <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M9 2v5h4l-5 5-5-5h4V2h2zm-7 11h12v1H2v-1z"/></svg>
+              CSV
+            </button>
+            <button class="btn btn-ghost" onclick="exportRelExecExcel()">
+              <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14"><path d="M9 2v5h4l-5 5-5-5h4V2h2zm-7 11h12v1H2v-1z"/></svg>
+              Excel
+            </button>
+          </div>
+        </div>
+
+        <div class="filters-bar no-print">
+          <select class="filter-select" id="re-tipo" onchange="renderRelExecutivo()" aria-label="Tipo de período">
+            <option value="diario">Diário</option>
+            <option value="semanal" selected>Semanal</option>
+            <option value="mensal">Mensal</option>
+          </select>
+          <span class="filtro-datas">
+            <label>Data de referência <input class="filter-select" type="date" id="re-data" onchange="renderRelExecutivo()"></label>
+          </span>
+          <select class="filter-select" id="re-categoria" onchange="renderRelExecutivo()" aria-label="Categoria dos feitos">
+            <option value="">Toda categoria (feitos)</option>
+          </select>
+          <select class="filter-select" id="re-terceiro" onchange="renderRelExecutivo()" aria-label="Terceiro ou fornecedor">
+            <option value="">Todo terceiro/fornecedor</option>
+          </select>
+        </div>
+
+        <div class="rel-exec-periodo" id="re-periodo-label">–</div>
+
+        <div class="stats-row">
+          <div class="stat-card accent">
+            <div class="stat-label">Chamados abertos</div>
+            <div class="stat-value" id="re-stat-chamados">–</div>
+            <div class="stat-sub" id="re-stat-chamados-sub">–</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">Feitos registrados</div>
+            <div class="stat-value" id="re-stat-feitos">–</div>
+            <div class="stat-sub" id="re-stat-feitos-sub">–</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-label">Conclusão do plano</div>
+            <div class="stat-value" id="re-stat-plano">–</div>
+            <div class="stat-sub" id="re-stat-plano-sub">–</div>
+          </div>
+          <div class="stat-card danger">
+            <div class="stat-label">Aguardando terceiros</div>
+            <div class="stat-value" id="re-stat-gargalos">–</div>
+            <div class="stat-sub" id="re-stat-gargalos-sub">–</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <div class="section-header" style="margin-bottom:12px"><span class="section-title">Chamados por Categoria</span></div>
+            <div id="re-cham-bars"></div>
+          </div>
+          <div class="card">
+            <div class="section-header" style="margin-bottom:12px"><span class="section-title">Feitos por Categoria</span></div>
+            <div id="re-feitos-bars"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header" style="margin-bottom:12px">
+            <span class="section-title">Gargalos e Dependências com Terceiros</span>
+          </div>
+          <div id="re-gargalos"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-header" style="margin-bottom:12px"><span class="section-title">Plano de Ação</span></div>
+          <div id="re-plano"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-header" style="margin-bottom:12px"><span class="section-title">Feitos do Período</span></div>
+          <div id="re-feitos"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ GESTÃO & DIÁRIO (EXCLUSIVO) ════════ -->
+    <!-- Área exclusiva das contas da tabela gestao_acesso (Supabase).
+         Indicadores, Diário de Feitos e Plano de Ação. Controlada pelo
+         gestao.js; navigate('gestao') recusa a página para outras contas
+         e o banco (RLS) não entrega nem aceita os dados delas. -->
+    <section class="page" id="page-gestao">
+      <div class="section-header">
+        <span class="section-title">Gestão &amp; Diário</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="filtro-datas" title="Período dos feitos, do tempo investido e do plano de ação">
+            <label>Período de <input class="filter-select" type="date" id="gd-de" onchange="renderGestao()"></label>
+            <label>até <input class="filter-select" type="date" id="gd-ate" onchange="renderGestao()"></label>
+          </span>
+          <button class="btn btn-ghost" onclick="recarregarGestao()">
+            <span aria-hidden="true">↻</span> Atualizar
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card danger">
+          <div class="stat-label">Demandas ativas</div>
+          <div class="stat-value" id="gd-stat-ativas">–</div>
+          <div class="stat-sub" id="gd-stat-ativas-sub">–</div>
+        </div>
+        <button type="button" class="stat-card warning clickable" onclick="filtrarGestaoAguardando()">
+          <div class="stat-label">Aguardando terceiros</div>
+          <div class="stat-value" id="gd-stat-terceiros">–</div>
+          <div class="stat-sub"><span id="gd-stat-terceiros-sub">–</span> <span class="stat-go" aria-hidden="true">→</span></div>
+        </button>
+        <div class="stat-card accent">
+          <div class="stat-label">Tempo investido</div>
+          <div class="stat-value" id="gd-stat-tempo">–</div>
+          <div class="stat-sub" id="gd-stat-tempo-sub">–</div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-label">Conclusão do plano</div>
+          <div class="stat-value" id="gd-stat-plano">–</div>
+          <div class="stat-sub" id="gd-stat-plano-sub">–</div>
+        </div>
+      </div>
+
+      <!-- Sugestões do campo "Dependência externa" (preenchidas pelo gestao.js) -->
+      <datalist id="gestao-terceiros"></datalist>
+
+      <!-- ── Diário de Feitos ── -->
+      <div class="card">
+        <div class="section-header" style="margin-bottom:12px">
+          <span class="section-title">Diário de Feitos</span>
+        </div>
+        <form id="form-feito" onsubmit="submitFeito(event)" style="display:flex;flex-direction:column;gap:12px">
+          <input type="hidden" id="gf-id">
+          <div class="field-row-3">
+            <div class="field">
+              <label for="gf-data">Data *</label>
+              <input id="gf-data" type="date" required>
+            </div>
+            <div class="field">
+              <label for="gf-categoria">Categoria / origem *</label>
+              <select id="gf-categoria" required></select>
+            </div>
+            <div class="field">
+              <label for="gf-status">Status *</label>
+              <select id="gf-status" required></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="gf-titulo">Título *</label>
+            <input id="gf-titulo" type="text" required maxlength="200" placeholder="Ex.: Reunião com a diretoria sobre o novo PDV">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="gf-terceiro">Dependência externa</label>
+              <input id="gf-terceiro" type="text" list="gestao-terceiros" maxlength="120" placeholder="Ex.: SkyTEF, Data System / ERP, operadora…">
+            </div>
+            <div class="field">
+              <label for="gf-tempo">Tempo gasto (minutos)</label>
+              <input id="gf-tempo" type="number" min="0" max="1440" step="5" inputmode="numeric" placeholder="Ex.: 45">
+            </div>
+          </div>
+          <div class="field">
+            <label for="gf-impacto">Impacto / observação</label>
+            <textarea id="gf-impacto" rows="2" maxlength="4000" placeholder="O que mudou, quem foi atendido, próximos passos…"></textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="submit" class="btn btn-primary" id="btn-gf-salvar">Registrar feito</button>
+            <button type="button" class="btn btn-ghost" id="btn-gf-cancelar" onclick="cancelarEdicaoFeito()" hidden>Cancelar edição</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="section-header">
+        <span class="section-title">Feitos registrados</span>
+        <span id="gf-count" style="font-size:12px;color:var(--fg3)"></span>
+      </div>
+      <div class="filters-bar">
+        <input class="filter-input" type="search" id="gf-busca" placeholder="Buscar título, impacto, terceiro…" oninput="renderFeitos()">
+        <select class="filter-select" id="gf-f-categoria" onchange="renderFeitos()" aria-label="Filtrar por categoria"></select>
+        <select class="filter-select" id="gf-f-status" onchange="renderFeitos()" aria-label="Filtrar por status"></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Atividade / Impacto</th>
+              <th>Categoria</th>
+              <th>Dependência</th>
+              <th>Tempo</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="gf-table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- ── Plano de Ação ── -->
+      <div class="card">
+        <div class="section-header" style="margin-bottom:12px">
+          <span class="section-title">Plano de Ação (Diário e Mensal)</span>
+        </div>
+        <form id="form-plano" onsubmit="submitPlanoRapido(event)" style="display:flex;flex-direction:column;gap:12px">
+          <div class="field">
+            <label for="gp-titulo">Nova tarefa *</label>
+            <input id="gp-titulo" type="text" required maxlength="200" placeholder="Ex.: Cobrar retorno da SkyTEF sobre o TEF da Loja 05">
+          </div>
+          <div class="field-row-3">
+            <div class="field">
+              <label for="gp-escopo">Escopo</label>
+              <select id="gp-escopo"></select>
+            </div>
+            <div class="field">
+              <label for="gp-data">Data (no Mensal, vale o mês)</label>
+              <input id="gp-data" type="date">
+            </div>
+            <div class="field">
+              <label for="gp-prioridade">Prioridade</label>
+              <select id="gp-prioridade"></select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="gp-terceiro">Dependência externa</label>
+              <input id="gp-terceiro" type="text" list="gestao-terceiros" maxlength="120" placeholder="Opcional">
+            </div>
+            <div class="field">
+              <label for="gp-obs">Observação</label>
+              <input id="gp-obs" type="text" maxlength="4000" placeholder="Opcional">
+            </div>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" id="btn-gp-salvar">
+              <span aria-hidden="true">+</span> Adicionar tarefa
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="section-header">
+        <span class="section-title">Tarefas do plano</span>
+        <span id="gp-count" style="font-size:12px;color:var(--fg3)"></span>
+      </div>
+      <div class="filters-bar">
+        <select class="filter-select" id="gp-f-escopo" onchange="renderPlano()" aria-label="Filtrar por escopo"></select>
+        <select class="filter-select" id="gp-f-status" onchange="renderPlano()" aria-label="Filtrar por status"></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Escopo</th>
+              <th>Referência</th>
+              <th>Tarefa / Observação</th>
+              <th>Prioridade</th>
+              <th>Dependência</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="gp-table-body"></tbody>
+        </table>
+      </div>
     </section>
 
     <!-- ════════ USUÁRIOS (administrador) ════════ -->
@@ -1375,6 +1660,58 @@
   </div>
 </div>
 
+<!-- Janela modal: editar tarefa do Plano de Ação (Gestão & Diário, exclusivo) -->
+<!-- Formulário do gestao.js. As tarefas novas entram pelo formulário rápido da aba. -->
+<div class="modal-overlay" id="modal-plano">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <span class="modal-title">Editar tarefa</span>
+      <button class="modal-close" onclick="closeModal('modal-plano')">✕ Fechar</button>
+    </div>
+    <div class="modal-body">
+      <form id="form-plano-modal" onsubmit="submitPlanoModal(event)" style="display:flex;flex-direction:column;gap:14px">
+        <input type="hidden" id="gpm-id">
+        <div class="field">
+          <label for="gpm-titulo">Tarefa *</label>
+          <input id="gpm-titulo" type="text" required maxlength="200">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="gpm-escopo">Escopo</label>
+            <select id="gpm-escopo"></select>
+          </div>
+          <div class="field">
+            <label for="gpm-data">Data (no Mensal, vale o mês)</label>
+            <input id="gpm-data" type="date">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="gpm-prioridade">Prioridade</label>
+            <select id="gpm-prioridade"></select>
+          </div>
+          <div class="field">
+            <label for="gpm-status">Status</label>
+            <select id="gpm-status"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="gpm-terceiro">Dependência externa</label>
+          <input id="gpm-terceiro" type="text" list="gestao-terceiros" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="gpm-obs">Observação</label>
+          <textarea id="gpm-obs" rows="3" maxlength="4000"></textarea>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="submit" class="btn btn-primary" id="btn-gpm-salvar">Salvar tarefa</button>
+          <button type="button" class="btn btn-ghost" onclick="closeModal('modal-plano')">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <!-- Janela modal: novo / editar ticket Data System -->
 <!-- Formulário do tickets.js. ticket-id vazio = ticket novo. -->
 <div class="modal-overlay" id="modal-ticket">
@@ -1595,6 +1932,7 @@
 <script src="js/tickets.js"></script>
 <script src="js/avisos.js"></script>
 <script src="js/relatorios.js"></script>
+<script src="js/gestao.js"></script>
 <script src="js/notificacoes.js"></script>
 <script src="js/install.js"></script>
 <script src="js/app.js"></script>

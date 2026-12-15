@@ -78,6 +78,25 @@ const PRIO_ORDER   = { 'Urgente':0,'Alta':1,'Média':2,'Baixa':3 };
 // STATUS_ORDER: status, seguindo a mesma ordem do ciclo de vida acima.
 const STATUS_ORDER = { 'Aberto':0,'Em Andamento':1,'Aguardando usuário':2,'Resolvido':3,'Fechado':4,'Cancelado':5 };
 
+// ── Gestão & Diário (área exclusiva – gestao.js) ──
+// Quem pode usar a área NÃO é definido aqui: é a tabela gestao_acesso no
+// Supabase (script supabase-gestao-diario.sql). Estas listas só montam as
+// opções da tela e precisam bater com as regras (check) do banco.
+// GESTAO_CATEGORIAS: origem da atividade registrada no Diário de Feitos.
+const GESTAO_CATEGORIAS = ['Loja','Administrativo','Diretoria','Terceiro/Fornecedor','Infra/Desenvolvimento'];
+// GESTAO_STATUS_FEITO: situação de um feito.
+const GESTAO_STATUS_FEITO = ['Concluído','Em Andamento','Aguardando Terceiro'];
+// GESTAO_STATUS_PLANO: situação de uma tarefa do Plano de Ação.
+const GESTAO_STATUS_PLANO = ['A Fazer','Em Andamento','Concluído','Bloqueado/Terceiro'];
+// GESTAO_ESCOPOS: o Plano de Ação é separado em tarefas do dia e do mês.
+const GESTAO_ESCOPOS = ['Diário','Mensal'];
+// GESTAO_TERCEIROS: sugestões para o campo "Dependência externa" (dá para
+// digitar qualquer outro nome).
+const GESTAO_TERCEIROS = [
+  'SkyTEF','Data System / ERP','Operadora de Internet','Operadora de Telefonia',
+  'Fornecedor de Hardware','Fornecedor de Software',
+];
+
 // ── Títulos das páginas ──
 // PAGE_TITLES: texto exibido na barra do topo para cada página do sistema.
 // A chave (à esquerda) é o nome interno da página; o valor (à direita) é o
@@ -92,5 +111,6 @@ const PAGE_TITLES = {
   aquisicoes:  'Aquisição de Equipamentos',
   tickets:     'Tickets Data System',
   relatorios:  'Relatórios',
+  gestao:      'Gestão & Diário',
   usuarios:    'Gerenciar Usuários',
 };

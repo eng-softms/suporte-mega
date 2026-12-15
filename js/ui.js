@@ -151,6 +151,9 @@ function closeSidebar() {
 // verdade dos dados fica nas regras do banco (Supabase).
 const ADMIN_PAGES = ['equipamentos', 'internet', 'aquisicoes', 'tickets', 'relatorios', 'usuarios'];
 const SUPERADMIN_PAGES = ['equipamentos', 'aquisicoes'];
+// GESTAO_PAGES: páginas exclusivas das contas da tabela gestao_acesso
+// (gestaoLiberada, no gestao.js). Não basta ser admin nem super admin.
+const GESTAO_PAGES = ['gestao'];
 
 // navigate: troca a página visível.
 // Chamada pelos itens da barra lateral (onclick no index.html), pelos
@@ -165,6 +168,12 @@ function navigate(page) {
   }
   if (SUPERADMIN_PAGES.includes(page) && !isSuperAdmin()) {
     toast('Esta área é restrita ao super administrador.', 'err');
+    return;
+  }
+  if (GESTAO_PAGES.includes(page) && !gestaoLiberada) {
+    toast('Esta área é restrita.', 'err');
+    // Se a página exclusiva estava aberta (ex.: troca de conta), volta ao início.
+    if (currentPage === page || !currentPage) navigate(homePage());
     return;
   }
 
@@ -184,7 +193,8 @@ function navigate(page) {
 
   // 4) Ações executadas ao abrir cada página: carrega ou redesenha os
   //    dados daquela tela (cada função fica no arquivo JS da página).
-  if (page === 'relatorios')   renderRelatorios();
+  if (page === 'relatorios')   { renderRelatorios(); abrirRelExecutivo(); }
+  if (page === 'gestao')       abrirGestao();
   if (page === 'chamados')     populateLojaFilter();
   if (page === 'equipamentos') {
     populateLojaFilterEquip();

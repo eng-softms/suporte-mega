@@ -1421,3 +1421,61 @@ select { cursor: pointer; }
   text-align: center; font-family: var(--mono);
   font-size: 22px; letter-spacing: .4em; font-weight: 600;
 }
+
+/* ── Gestão & Diário e Relatório Executivo (área exclusiva – gestao.js) ── */
+/* Elementos "gestao-only" (item do menu e bloco do relatório executivo)
+   ficam escondidos, a menos que a tag <html> tenha "is-gestao-owner",
+   colocada pelo gestao.js só depois de o banco confirmar o acesso. */
+:root:not(.is-gestao-owner) .gestao-only { display: none !important; }
+
+/* Bloco do relatório executivo, separado dos relatórios comuns por uma linha */
+.rel-exec {
+  display: flex; flex-direction: column; gap: 16px;
+  border-top: 1px solid var(--panel-border); padding-top: 24px;
+}
+.rel-exec-periodo { font-size: 13px; color: var(--fg2); font-weight: 600; }
+
+/* Botão com o atributo "hidden" (ex.: "Cancelar edição") fica escondido de verdade:
+   sem esta regra, o display do .btn venceria o hidden. */
+.btn[hidden] { display: none; }
+
+/* Seletor de status dentro das tabelas: leva a cor do status (badge-*) */
+.gd-status-sel { font-weight: 600; min-width: 150px; }
+.gd-status-sel option { background: var(--bg2); color: var(--fg); font-weight: 400; }
+/* Tarefa concluída fica mais apagada na lista */
+tr.gd-concluido td:not(:last-child):not(:nth-last-child(2)) { opacity: .6; }
+
+/* ── Impressão / PDF do relatório executivo ──
+   imprimirRelExecutivo() coloca "print-exec" na tag <html> durante a
+   impressão: só o bloco #rel-exec sai no papel, em fundo branco, sem
+   menu, barra do topo, fundo animado, filtros nem botões. */
+@media print {
+  :root.print-exec:not(.__) {
+    --bg: #fff; --bg2: #fff; --bg3: #f1f4f9;
+    --fg: #111; --fg2: #333; --fg3: #555;
+    --border: #cfd6e2; --panel: #fff; --panel-border: #cfd6e2;
+    --hud: transparent; --glass: #fff;
+    --shadow: none; --shadow-lg: none;
+    color-scheme: light;
+  }
+  .print-exec body { background: #fff !important; }
+  .print-exec .bg-fx,
+  .print-exec .sidebar,
+  .print-exec .topbar,
+  .print-exec #nav-overlay,
+  .print-exec .toast-container,
+  .print-exec .modal-overlay,
+  .print-exec .alertas-chamado,
+  .print-exec .no-print,
+  .print-exec #page-relatorios > :not(#rel-exec) { display: none !important; }
+  .print-exec .main { margin: 0 !important; }
+  .print-exec .page { padding: 0 !important; animation: none !important; }
+  .print-exec .rel-exec { border-top: none; padding-top: 0; }
+  .print-exec .stats-row { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .print-exec .dash-grid { grid-template-columns: 1fr 1fr !important; }
+  .print-exec .card,
+  .print-exec .stat-card { break-inside: avoid; box-shadow: none !important; }
+  .print-exec .table-wrap { overflow: visible !important; box-shadow: none !important; }
+  .print-exec tr { break-inside: avoid; }
+  .print-exec * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
